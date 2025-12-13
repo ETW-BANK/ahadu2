@@ -173,7 +173,6 @@
                                      '?subject=' + encodeURIComponent(subject) +
                                      '&body=' + encodeURIComponent(body);
                     window.location.href = mailtoLink;
-                    alert('Opening your email client as backup. Please send the email to complete your order.');
                     if (submitBtn) {
                         submitBtn.innerHTML = originalText;
                         submitBtn.disabled = false;
@@ -182,20 +181,31 @@
 
                 if (typeof emailjs !== 'undefined' && typeof emailjs.send === 'function') {
                     // Use your EmailJS service ID; template ID kept as-is unless you provide a new one
-                    emailjs.send('service_3cpun26', 'template_ahaduhabesha', templateParams)
+                    emailjs.send('service_3cpun26', 'template_3bwpe6g', templateParams)
                         .then(function(response) {
-                            alert('Order sent successfully! We will contact you soon.');
+                            console.log('EmailJS send SUCCESS', response);
                             form.reset();
                             if (elName) elName.textContent = getUrlParameter('product') || 'Product Name';
                             if (elPrice) elPrice.textContent = getUrlParameter('price') || '$0.00';
-                            setTimeout(function() {
-                                if (confirm('Would you like to go back to the homepage?')) {
-                                    window.location.href = 'index.html';
-                                }
-                            }, 2000);
+                            
+                            // Ask user if they want to continue shopping
+                            if (confirm('Order sent successfully! We will contact you soon.\n\nContinue shopping?')) {
+                                // User clicked OK (Yes) - go back to previous page
+                                window.history.back();
+                            } else {
+                                // User clicked Cancel (No) - go to homepage
+                                window.location.href = 'index.html';
+                            }
                         }, function(error) {
-                            console.log('EmailJS send FAILED', error);
-                            fallbackToMailto();
+                            console.error('EmailJS send FAILED - Details:', error);
+                            console.log('Service ID: service_3cpun26');
+                            console.log('Template ID: template_ahaduhabesha');
+                            console.log('Template Params:', templateParams);
+                            alert('Unable to send order automatically. Please check your EmailJS configuration in the dashboard.\n\nError: ' + (error.text || error.message || 'Unknown error'));
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.disabled = false;
+                            }
                         })
                         .finally(function() {
                             if (submitBtn) {
